@@ -1,0 +1,5 @@
+{
+  "name": "reviewdesk-plugin",
+  "private": true,
+  "type": "module"
+}
