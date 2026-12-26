@@ -1,12 +1,12 @@
 {
-  "name": "reviewdesk",
-  "description": "Reviewdesk's plugin for Claude Code",
+  "name": "reviewsmith",
+  "description": "Reviewsmith's plugin for Claude Code",
   "owner": { "name": "bartekbp" },
   "plugins": [
     {
-      "name": "reviewdesk",
+      "name": "reviewsmith",
       "source": "./plugin",
-      "description": "Reviewdesk's review tools, and the lines you select in Reviewdesk, in Claude Code"
+      "description": "Reviewsmith's review tools, and the lines you select in Reviewsmith, in Claude Code"
     }
   ]
 }

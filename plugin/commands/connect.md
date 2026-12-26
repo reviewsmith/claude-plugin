@@ -1,10 +1,10 @@
 ---
-description: Connect this computer to a Reviewdesk server
+description: Connect this computer to a Reviewsmith server
 argument-hint: <server address>
 disable-model-invocation: true
 ---
 
-Call the tool `mcp__plugin_reviewdesk_reviewdesk__connect` with `address` set to `$ARGUMENTS`, or without `address` when that is empty.
+Call the tool `mcp__plugin_reviewsmith_reviewsmith__connect` with `address` set to `$ARGUMENTS`, or without `address` when that is empty.
 
 Show the person the tool's answer word for word, in full, with nothing added, left out or reworded: it holds a link and a code that they need exactly.
 

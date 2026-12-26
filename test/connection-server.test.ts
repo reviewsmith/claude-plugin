@@ -10,10 +10,10 @@ import { Connection, NotConnected } from "../plugin/src/connection.ts";
 import { Home, type Saved } from "../plugin/src/home.ts";
 import { reposOf } from "../plugin/src/repos.ts";
 import { makeCheckout } from "./git-fixture.ts";
-import { CHECKOUT, type PluginServer, startPluginServer } from "./reviewdesk.ts";
+import { CHECKOUT, type PluginServer, startPluginServer } from "./reviewsmith.ts";
 
 const PROCESS = resolve(import.meta.dirname, "plugin-process.ts");
-/** A test against the real server: skipped when no Reviewdesk checkout is named. */
+/** A test against the real server: skipped when no Reviewsmith checkout is named. */
 const withServer = it.skipIf(CHECKOUT === null);
 const LIST = { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} };
 
@@ -85,7 +85,7 @@ async function connect(): Promise<Saved> {
 /** A session of the plugin in a process of its own sends one request. */
 async function session(): Promise<unknown> {
   const child = spawn(process.execPath, [PROCESS, "post", "/mcp"], {
-    env: { PATH: process.env.PATH, HOME: join(dir, "nobody"), REVIEWDESK_CLAUDE_HOME: join(dir, "home") },
+    env: { PATH: process.env.PATH, HOME: join(dir, "nobody"), REVIEWSMITH_CLAUDE_HOME: join(dir, "home") },
     stdio: ["ignore", "pipe", "inherit"],
   });
   let out = "";
@@ -100,7 +100,7 @@ withServer("connects with the code a person types, and its token opens /mcp", as
   const saved = await connect();
   expect(saved).toMatchObject({ server: base, paused: false, sharing: null });
   expect(auth.connectedTools.connections.list(alice.person.id)).toMatchObject([
-    { client: "Reviewdesk plugin for Claude Code" },
+    { client: "Reviewsmith plugin for Claude Code" },
   ]);
   const res = await connection().post("/mcp", LIST);
   expect(res.status).toBe(200);

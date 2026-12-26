@@ -7,7 +7,7 @@ import { Home, type Saved } from "../plugin/src/home.ts";
 import type { Loop } from "../plugin/src/loop.ts";
 import { programTools } from "../plugin/src/tools.ts";
 
-const SERVER = "https://reviewdesk.example";
+const SERVER = "https://reviewsmith.example";
 const OTHER = "https://other.example";
 const SAVED: Saved = {
   id: "connection-1",
@@ -20,9 +20,9 @@ const SAVED: Saved = {
 };
 const SETTINGS =
   'turn on "Auto-connect to IDE (external terminal)" and set "Diff tool" to "terminal". If "Diff tool" is not ' +
-  "listed, set it once /reviewdesk:status says that this session is attached. Without it, Claude Code would ask " +
+  "listed, set it once /reviewsmith:status says that this session is attached. Without it, Claude Code would ask " +
   "you to approve edits without showing them.";
-const PAUSED = "Paused: set Diff tool to terminal in /config, then run /reviewdesk:connect";
+const PAUSED = "Paused: set Diff tool to terminal in /config, then run /reviewsmith:connect";
 
 const READ = { name: "read_pr", inputSchema: { type: "object" }, annotations: { readOnlyHint: true } };
 const WRITE = { name: "add_comment", inputSchema: { type: "object" }, annotations: { readOnlyHint: false } };
@@ -230,7 +230,7 @@ describe("a call", () => {
   it("says to connect when there is no connection, and that the old one is refused", async () => {
     const none = await call(tools(), "read_pr");
     expect(none).toEqual({
-      text: "Not connected to Reviewdesk. Run /reviewdesk:connect <server address>.",
+      text: "Not connected to Reviewsmith. Run /reviewsmith:connect <server address>.",
       isError: true,
     });
     await keep();
@@ -320,8 +320,8 @@ describe("connect", () => {
 
   it("says how to call it without an address, and refuses a bad one", async () => {
     const none = await call(tools(), "connect", {});
-    expect(none).toEqual({ text: "Name the server: /reviewdesk:connect <server address>", isError: true });
-    const bad = await call(tools(), "connect", { address: "http://reviewdesk.example" });
+    expect(none).toEqual({ text: "Name the server: /reviewsmith:connect <server address>", isError: true });
+    const bad = await call(tools(), "connect", { address: "http://reviewsmith.example" });
     expect(bad.isError).toBe(true);
     expect(bad.text).toContain("must start with https://");
     expect(asked).toEqual([]);
@@ -331,7 +331,7 @@ describe("connect", () => {
 describe("status", () => {
   it("says not connected", async () => {
     expect((await call(tools(), "status")).text).toBe(
-      "Not connected to Reviewdesk. Run /reviewdesk:connect <server address>.",
+      "Not connected to Reviewsmith. Run /reviewsmith:connect <server address>.",
     );
   });
 
@@ -339,7 +339,7 @@ describe("status", () => {
     await keep();
     expect((await call(tools(), "status")).text).toBe(
       `Connected to ${SERVER}.\nSharing selected lines: on.\nNot paused.\nClaude Code session attached: no.\n` +
-        "A session opened before lines were shared may need /ide and Reviewdesk.",
+        "A session opened before lines were shared may need /ide and Reviewsmith.",
     );
     await keep({ ...SAVED, sharing: false, paused: true });
     clients = 1;

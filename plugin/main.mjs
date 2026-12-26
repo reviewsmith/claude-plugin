@@ -4,13 +4,13 @@
 
 const version = process.versions.node;
 if (Number(version.split(".")[0]) < 24) {
-  process.stderr.write(`The Reviewdesk plugin needs Node 24 or later on PATH; this is ${version}.\n`);
+  process.stderr.write(`The Reviewsmith plugin needs Node 24 or later on PATH; this is ${version}.\n`);
   process.exitCode = 1;
 } else {
   start().catch((e) => {
     // A `HomeError` here names a setting and no path; anything else is named alone, as its words may not be.
     const why = e && e.name === "HomeError" ? e.message : (e && (e.code || e.name)) || "unknown";
-    process.stderr.write(`The Reviewdesk plugin did not start: ${why}\n`);
+    process.stderr.write(`The Reviewsmith plugin did not start: ${why}\n`);
     process.exitCode = 1;
   });
 }

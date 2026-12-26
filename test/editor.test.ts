@@ -143,7 +143,7 @@ describe("the lock file", () => {
     expect(rest).toEqual({
       pid: process.pid,
       workspaceFolders: [folder],
-      ideName: "Reviewdesk",
+      ideName: "Reviewsmith",
       transport: "ws",
       authToken: kept().token,
     });
@@ -286,7 +286,7 @@ describe("who gets in", () => {
     const get = await fetch(`http://127.0.0.1:${port}/`, { headers: { [TOKEN_HEADER]: authToken } });
     expect([get.status, await get.text()]).toEqual([404, ""]);
     const page = await fetch(`http://127.0.0.1:${port}/owner`, {
-      headers: { Origin: "https://evil.example", "x-reviewdesk-challenge": "0".repeat(64) },
+      headers: { Origin: "https://evil.example", "x-reviewsmith-challenge": "0".repeat(64) },
     });
     expect([page.status, await page.text()]).toEqual([403, ""]);
   });
@@ -351,7 +351,7 @@ describe("what Claude Code asks", () => {
     const one = await opened();
     const session = await claude();
     const hello = await session.ask("initialize", { protocolVersion: "2025-06-18" });
-    expect(hello.result).toMatchObject({ protocolVersion: "2025-06-18", serverInfo: { name: "Reviewdesk" } });
+    expect(hello.result).toMatchObject({ protocolVersion: "2025-06-18", serverInfo: { name: "Reviewsmith" } });
     expect((await session.ask("tools/list")).result).toEqual({ tools: [] });
     expect((await session.ask("ping")).result).toEqual({});
     expect((await session.ask("tools/call", { name: "closeAllDiffTabs", arguments: {} })).result).toEqual({
@@ -379,7 +379,7 @@ describe("what Claude Code asks", () => {
     // Neither FILE_SAVED nor DIFF_REJECTED, which would decide the edit: the question in the terminal stays.
     expect(answer.result).toEqual({
       isError: true,
-      content: [{ type: "text", text: "Reviewdesk does not show diffs" }],
+      content: [{ type: "text", text: "Reviewsmith does not show diffs" }],
     });
     expect(await session.closed).toBe(1000);
     expect(one.clients).toBe(0);

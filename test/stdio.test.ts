@@ -48,7 +48,7 @@ describe("serveStdio", () => {
       result: {
         protocolVersion: "2025-06-18",
         capabilities: { tools: { listChanged: true } },
-        serverInfo: { name: "reviewdesk" },
+        serverInfo: { name: "reviewsmith" },
       },
     });
     expect(rest).toEqual([
