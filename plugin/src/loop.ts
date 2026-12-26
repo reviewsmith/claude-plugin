@@ -1,4 +1,4 @@
-// From the server to Claude Code (R-305, R-306, R-307): waits at the server for the lines selected in Reviewdesk
+// From the server to Claude Code (R-305, R-306, R-307): waits at the server for the lines selected in Reviewsmith
 // and shows them in the editor, which is open only while the person shares and the plugin is not paused.
 import { type Connection, ConnectionError, NotConnected } from "./connection.ts";
 import type { Editor, SharedSelection } from "./editor.ts";
@@ -102,7 +102,7 @@ export function runLoop(options: LoopOptions): Loop {
     const kind = kindOf(e);
     if (reported.has(kind)) return;
     reported.add(kind);
-    process.stderr.write(`The Reviewdesk plugin: waiting for selected lines failed (${kind})\n`);
+    process.stderr.write(`The Reviewsmith plugin: waiting for selected lines failed (${kind})\n`);
   }
 
   function clear(): void {
@@ -330,7 +330,7 @@ export function runLoop(options: LoopOptions): Loop {
     return rest();
   }
 
-  const serverOf = () => saved?.server ?? "Reviewdesk";
+  const serverOf = () => saved?.server ?? "Reviewsmith";
 
   /** How long to pause before the next wait, so that no server can keep the program busy. */
   function rest(): number {

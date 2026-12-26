@@ -1,9 +1,9 @@
 ---
-description: Say whether this computer is connected to Reviewdesk
-allowed-tools: mcp__plugin_reviewdesk_reviewdesk__status
+description: Say whether this computer is connected to Reviewsmith
+allowed-tools: mcp__plugin_reviewsmith_reviewsmith__status
 ---
 
-Call the tool `mcp__plugin_reviewdesk_reviewdesk__status`.
+Call the tool `mcp__plugin_reviewsmith_reviewsmith__status`.
 
 Show the person the tool's answer word for word, in full, with nothing added, left out or reworded.
 

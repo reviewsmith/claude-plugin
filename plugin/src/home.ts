@@ -76,16 +76,16 @@ export const TOKEN_TEXT = /^[\x21-\x7e]+$/;
 
 export const codeOf = (e: unknown) => (e as NodeJS.ErrnoException | null)?.code;
 
-/** The plugin's folder for `env`: `REVIEWDESK_CLAUDE_HOME`, else in the person's config folder. */
+/** The plugin's folder for `env`: `REVIEWSMITH_CLAUDE_HOME`, else in the person's config folder. */
 export function homeDir(env: Record<string, string | undefined>): string {
-  const own = env.REVIEWDESK_CLAUDE_HOME;
+  const own = env.REVIEWSMITH_CLAUDE_HOME;
   if (own) {
-    if (!isAbsolute(own)) throw new HomeError("REVIEWDESK_CLAUDE_HOME must be an absolute path");
+    if (!isAbsolute(own)) throw new HomeError("REVIEWSMITH_CLAUDE_HOME must be an absolute path");
     return own;
   }
   const xdg = env.XDG_CONFIG_HOME;
   const config = xdg && isAbsolute(xdg) ? xdg : join(env.HOME || homedir(), ".config");
-  return join(config, "reviewdesk", "claude-code");
+  return join(config, "reviewsmith", "claude-code");
 }
 
 /**

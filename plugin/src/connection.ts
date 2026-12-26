@@ -1,11 +1,11 @@
-// The plugin's one connection to a Reviewdesk server (R-304, R-297): made with a link and a code, shared by the
+// The plugin's one connection to a Reviewsmith server (R-304, R-297): made with a link and a code, shared by the
 // Claude Code sessions of the computer through `Home`. No error here holds a token, a code or the server's words.
 import { randomUUID } from "node:crypto";
 import { originOf } from "./address.ts";
 import { type Home, LockLost, type Saved, TOKEN_TEXT } from "./home.ts";
 
 /** The server's name for this program (its `TOOL_CLIENTS`). */
-const CLIENT_ID = "reviewdesk-plugin";
+const CLIENT_ID = "reviewsmith-plugin";
 const DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
 /** A token with less than this left is refreshed first. */
 const EARLY_MS = 60_000;
@@ -147,7 +147,7 @@ export class Connection {
     }
     if (res.status !== 401) return res;
     await res.body?.cancel();
-    throw new NotConnected(`${saved.server} does not take this connection. Run /reviewdesk:connect again.`);
+    throw new NotConnected(`${saved.server} does not take this connection. Run /reviewsmith:connect again.`);
   }
 
   private send(saved: Saved, path: string, body: unknown, cancel?: AbortSignal, ms?: number): Promise<Response> {
@@ -354,7 +354,7 @@ export class Connection {
 
 function notConnected(problem: string | null): NotConnected {
   const why = problem === null ? "" : ` (${problem})`;
-  return new NotConnected(`Not connected to Reviewdesk${why}. Run /reviewdesk:connect <server address>.`);
+  return new NotConnected(`Not connected to Reviewsmith${why}. Run /reviewsmith:connect <server address>.`);
 }
 
 /** `work`'s end, or `signal`'s reason as soon as it aborts; `work` itself goes on. */
@@ -392,10 +392,10 @@ function unforeseen(server: string, answer: FormAnswer): ConnectionError {
   if (answer.status === 404)
     return new ConnectionError(`${server} takes no connections: its connected tools are off, or it is another server.`);
   if (errorOf(answer) === "invalid_target")
-    return new ConnectionError(`${server} goes by another address: use the address you open Reviewdesk at.`);
+    return new ConnectionError(`${server} goes by another address: use the address you open Reviewsmith at.`);
   if (errorOf(answer) === "temporarily_unavailable")
     return new ConnectionError("Too many programs are waiting for a code there. Try again in 10 minutes.");
-  if (answer.status === 200) return new ConnectionError(`${server} answered, but not as Reviewdesk does.`);
+  if (answer.status === 200) return new ConnectionError(`${server} answered, but not as Reviewsmith does.`);
   return new ConnectionError(`${server} answered ${answer.status}.`);
 }
 

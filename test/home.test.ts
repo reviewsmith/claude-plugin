@@ -22,7 +22,7 @@ import { Home, HomeError, homeDir, LockLost, type Saved } from "../plugin/src/ho
 const PROCESS = resolve(import.meta.dirname, "plugin-process.ts");
 const SAVED: Saved = {
   id: "connection-1",
-  server: "https://reviewdesk.example",
+  server: "https://reviewsmith.example",
   refresh: "refresh-secret",
   access: "access-secret",
   expiresAt: 1000,
@@ -73,7 +73,7 @@ async function refusal(work: Promise<unknown>): Promise<string> {
 
 function start(...args: string[]): ChildProcess {
   const child = spawn(process.execPath, [PROCESS, ...args], {
-    env: { PATH: process.env.PATH, HOME: join(root, "nobody"), REVIEWDESK_CLAUDE_HOME: dir },
+    env: { PATH: process.env.PATH, HOME: join(root, "nobody"), REVIEWSMITH_CLAUDE_HOME: dir },
     stdio: ["ignore", "pipe", "inherit"],
   });
   children.push(child);
@@ -81,14 +81,14 @@ function start(...args: string[]): ChildProcess {
 }
 
 describe("the folder", () => {
-  it("is REVIEWDESK_CLAUDE_HOME, else under XDG_CONFIG_HOME, else under ~/.config", () => {
-    const env = { HOME: "/home/a", XDG_CONFIG_HOME: "/cfg", REVIEWDESK_CLAUDE_HOME: "/own" };
+  it("is REVIEWSMITH_CLAUDE_HOME, else under XDG_CONFIG_HOME, else under ~/.config", () => {
+    const env = { HOME: "/home/a", XDG_CONFIG_HOME: "/cfg", REVIEWSMITH_CLAUDE_HOME: "/own" };
     expect(homeDir(env)).toBe("/own");
-    expect(homeDir({ ...env, REVIEWDESK_CLAUDE_HOME: "" })).toBe("/cfg/reviewdesk/claude-code");
-    expect(homeDir({ HOME: "/home/a" })).toBe("/home/a/.config/reviewdesk/claude-code");
+    expect(homeDir({ ...env, REVIEWSMITH_CLAUDE_HOME: "" })).toBe("/cfg/reviewsmith/claude-code");
+    expect(homeDir({ HOME: "/home/a" })).toBe("/home/a/.config/reviewsmith/claude-code");
     // The XDG specification: a relative path is to be ignored.
-    expect(homeDir({ HOME: "/home/a", XDG_CONFIG_HOME: "cfg" })).toBe("/home/a/.config/reviewdesk/claude-code");
-    expect(() => homeDir({ ...env, REVIEWDESK_CLAUDE_HOME: "own" })).toThrow(HomeError);
+    expect(homeDir({ HOME: "/home/a", XDG_CONFIG_HOME: "cfg" })).toBe("/home/a/.config/reviewsmith/claude-code");
+    expect(() => homeDir({ ...env, REVIEWSMITH_CLAUDE_HOME: "own" })).toThrow(HomeError);
   });
 
   it("is not made by a read", async () => {
@@ -163,8 +163,8 @@ describe("the file", () => {
     ["without a field", JSON.stringify({ ...SAVED, refresh: undefined })],
     ["without its id", JSON.stringify({ ...SAVED, id: undefined })],
     ["with a token no header can hold", JSON.stringify({ ...SAVED, access: "access-secret\n" })],
-    ["with an address that is not allowed", JSON.stringify({ ...SAVED, server: "http://reviewdesk.example" })],
-    ["with more than an origin", JSON.stringify({ ...SAVED, server: "https://reviewdesk.example/x" })],
+    ["with an address that is not allowed", JSON.stringify({ ...SAVED, server: "http://reviewsmith.example" })],
+    ["with more than an origin", JSON.stringify({ ...SAVED, server: "https://reviewsmith.example/x" })],
   ])("%s counts as not connected, is named, and stays", async (_, text) => {
     writeFileSync(file, text);
     const [{ saved, problem }] = await Promise.all([home.look(), new Home(join(root, "none")).look()]);

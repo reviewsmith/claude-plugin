@@ -12,7 +12,7 @@ import { FakeClaude, type Lock, locks } from "./fake-claude-editor.ts";
 
 const SAVED: Saved = {
   id: "connection-1",
-  server: "https://reviewdesk.example",
+  server: "https://reviewsmith.example",
   refresh: "refresh-secret",
   access: "access-secret",
   expiresAt: Date.now() + 24 * 60 * 60_000,
@@ -596,7 +596,7 @@ describe("the wait at the server", () => {
       await pass(pause);
     }
     expect(server.sent).toHaveLength(3);
-    expect(written).toEqual(["The Reviewdesk plugin: waiting for selected lines failed (RangeError)\n"]);
+    expect(written).toEqual(["The Reviewsmith plugin: waiting for selected lines failed (RangeError)\n"]);
   });
 
   it("closes for a diff before it returns, stores the pause, and tells the server at once", async () => {
@@ -766,7 +766,7 @@ describe("with the real editor and the kept file", () => {
       repos: async () => [`acme/${name}`],
       signal: ending.signal,
     });
-    /** `/reviewdesk:connect` to the server that is connected. */
+    /** `/reviewsmith:connect` to the server that is connected. */
     const connect = () => programTools(connection, home, editor).call("connect", { address: SAVED.server });
     const made = { editor, loop, ending, connect };
     programs.push(made);

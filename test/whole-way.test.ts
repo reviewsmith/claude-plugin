@@ -9,7 +9,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Home } from "../plugin/src/home.ts";
 import { FakeClaude, type Lock, locks } from "./fake-claude-editor.ts";
 import { type Checkout, makeCheckout } from "./git-fixture.ts";
-import { CHECKOUT, type PluginServer, type SelectionBody, selectionLabel, startPluginServer } from "./reviewdesk.ts";
+import { CHECKOUT, type PluginServer, type SelectionBody, selectionLabel, startPluginServer } from "./reviewsmith.ts";
 
 const MAIN = resolve(import.meta.dirname, "../plugin/main.mjs");
 const LINES: SelectionBody = {
@@ -66,7 +66,7 @@ function start(): ChildProcessWithoutNullStreams {
     env: {
       PATH: process.env.PATH,
       HOME: join(dir, "nobody"),
-      REVIEWDESK_CLAUDE_HOME: join(dir, "home"),
+      REVIEWSMITH_CLAUDE_HOME: join(dir, "home"),
       CLAUDE_CONFIG_DIR: claudeDir,
       CLAUDE_PROJECT_DIR: checkout.work,
     },
@@ -76,13 +76,13 @@ function start(): ChildProcessWithoutNullStreams {
 }
 
 it.skipIf(CHECKOUT === null)(
-  "lines selected in Reviewdesk reach Claude Code, are cleared, and end with Disconnect",
+  "lines selected in Reviewsmith reach Claude Code, are cleared, and end with Disconnect",
   {
     timeout: 90_000,
   },
   async () => {
-    const reviewdesk = await startPluginServer(dir);
-    server = reviewdesk;
+    const reviewsmith = await startPluginServer(dir);
+    server = reviewsmith;
     const program = start();
     let out = "";
     let err = "";
@@ -108,17 +108,17 @@ it.skipIf(CHECKOUT === null)(
       return answer().result.content[0].text;
     };
     const page = async (method: string, path: string, body: object) => {
-      const headers = { ...reviewdesk.alice.headers, "Content-Type": "application/json" };
-      const res = await fetch(`${reviewdesk.base}${path}`, { method, headers, body: JSON.stringify(body) });
+      const headers = { ...reviewsmith.alice.headers, "Content-Type": "application/json" };
+      const res = await fetch(`${reviewsmith.base}${path}`, { method, headers, body: JSON.stringify(body) });
       expect(res.status).toBe(200);
     };
     const SELECTION = "/api/prs/acme/shop/12/selection";
 
     // Connect with the code. Nothing is shared yet, so there is no editor.
-    const said = await tool("connect", { address: reviewdesk.base });
+    const said = await tool("connect", { address: reviewsmith.base });
     const code = /type the code (\S+)\./.exec(said)?.[1] ?? "";
-    await reviewdesk.allows(code);
-    await vi.waitFor(async () => expect(await tool("status")).toContain(`Connected to ${reviewdesk.base}.`), {
+    await reviewsmith.allows(code);
+    await vi.waitFor(async () => expect(await tool("status")).toContain(`Connected to ${reviewsmith.base}.`), {
       timeout: 20_000,
       interval: 200,
     });
@@ -157,13 +157,13 @@ it.skipIf(CHECKOUT === null)(
     await page("PUT", SELECTION, { ...LINES, seq: 3 });
     await until(() => expect(session.selections).toHaveLength(4));
     const kept = JSON.parse(readFileSync(join(dir, "home", "connection.json"), "utf8"));
-    const [connection] = reviewdesk.auth.connectedTools.connections.list(reviewdesk.alice.person.id);
+    const [connection] = reviewsmith.auth.connectedTools.connections.list(reviewsmith.alice.person.id);
     const from = performance.now();
     await page("DELETE", `/api/tools/${connection?.publicId}`, {});
     await session.closed;
     await until(() => expect(readdirSync(join(claudeDir, "ide"))).toEqual([]));
     expect(performance.now() - from).toBeLessThan(15_000);
-    expect(await tool("status")).toContain("Not connected to Reviewdesk");
+    expect(await tool("status")).toContain("Not connected to Reviewsmith");
 
     program.stdin.end();
     expect((await once(program, "close"))[0]).toBe(0);

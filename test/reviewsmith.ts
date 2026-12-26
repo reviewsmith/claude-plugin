@@ -1,6 +1,6 @@
 /**
- * The real Reviewdesk server, for the tests that hold the plugin against it. Its code is private to Reviewdesk's
- * repository, so it is loaded from a checkout of it that `REVIEWDESK_CHECKOUT` names (an absolute path, with its
+ * The real Reviewsmith server, for the tests that hold the plugin against it. Its code is private to Reviewsmith's
+ * repository, so it is loaded from a checkout of it that `REVIEWSMITH_CHECKOUT` names (an absolute path, with its
  * dependencies installed); without the variable those tests are skipped. The types here are what the tests use of
  * that code and no more, so that this repository is typechecked without a checkout.
  */
@@ -9,16 +9,16 @@ import { isAbsolute, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 /** The checkout, or null when none is named. */
-export const CHECKOUT: string | null = process.env.REVIEWDESK_CHECKOUT || null;
+export const CHECKOUT: string | null = process.env.REVIEWSMITH_CHECKOUT || null;
 
 const SERVER = "test/plugin-server.ts";
 
-/** Throws when `checkout` is no checkout of Reviewdesk that has the plugin's test server. */
+/** Throws when `checkout` is no checkout of Reviewsmith that has the plugin's test server. */
 export function assertCheckout(checkout: string): void {
-  if (!isAbsolute(checkout)) throw new Error("REVIEWDESK_CHECKOUT must be an absolute path");
+  if (!isAbsolute(checkout)) throw new Error("REVIEWSMITH_CHECKOUT must be an absolute path");
   for (const needed of [SERVER, "node_modules"])
     if (!existsSync(join(checkout, needed)))
-      throw new Error(`REVIEWDESK_CHECKOUT names no Reviewdesk checkout to test against: it has no ${needed}`);
+      throw new Error(`REVIEWSMITH_CHECKOUT names no Reviewsmith checkout to test against: it has no ${needed}`);
 }
 
 export type PluginServer = {
@@ -37,7 +37,7 @@ export type PluginServer = {
   close(): Promise<void>;
 };
 
-/** What Reviewdesk's page sends with `PUT .../selection`. */
+/** What Reviewsmith's page sends with `PUT .../selection`. */
 export type SelectionBody = {
   page: string;
   seq: number;
@@ -53,7 +53,7 @@ export type SelectionBody = {
 };
 
 async function load<T>(file: string): Promise<T> {
-  if (CHECKOUT === null) throw new Error("REVIEWDESK_CHECKOUT is not set");
+  if (CHECKOUT === null) throw new Error("REVIEWSMITH_CHECKOUT is not set");
   return (await import(pathToFileURL(join(CHECKOUT, file)).href)) as T;
 }
 

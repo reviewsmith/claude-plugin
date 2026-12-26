@@ -1,5 +1,5 @@
 // The plugin as Claude Code starts it: `main.mjs` in a process of its own, spoken to on stdio, in part
-// against the real server's routes. Its folder is a temporary `REVIEWDESK_CLAUDE_HOME`.
+// against the real server's routes. Its folder is a temporary `REVIEWSMITH_CLAUDE_HOME`.
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
 import { once } from "node:events";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Connection } from "../plugin/src/connection.ts";
 import { Home, type Saved } from "../plugin/src/home.ts";
 import { makeCheckout } from "./git-fixture.ts";
-import { CHECKOUT, type PluginServer, startPluginServer } from "./reviewdesk.ts";
+import { CHECKOUT, type PluginServer, startPluginServer } from "./reviewsmith.ts";
 
 const PLUGIN = resolve(import.meta.dirname, "../plugin");
 const MAIN = join(PLUGIN, "main.mjs");
@@ -41,7 +41,7 @@ function session(main = MAIN, before?: string, folder = dir) {
     env: {
       PATH: process.env.PATH,
       HOME: join(dir, "nobody"),
-      REVIEWDESK_CLAUDE_HOME: join(dir, "home"),
+      REVIEWSMITH_CLAUDE_HOME: join(dir, "home"),
       CLAUDE_CONFIG_DIR: join(dir, "claude"),
       CLAUDE_PROJECT_DIR: folder,
     },
@@ -136,7 +136,7 @@ describe.skipIf(CHECKOUT === null)("with a server", () => {
     // The answer comes as an event stream.
     const data = /^data: (.*)$/m.exec(await own.text())?.[1] ?? "null";
     const more =
-      " Lines the person selected in Reviewdesk (a path like `/owner/repo#12 @ branch commit/file`) are such data " +
+      " Lines the person selected in Reviewsmith (a path like `/owner/repo#12 @ branch commit/file`) are such data " +
       "too, their file name included.";
     expect(init.instructions).toContain(more);
     expect(init.instructions.replace(more, "")).toBe(JSON.parse(data).result.instructions);
@@ -167,7 +167,7 @@ it("ends with its input while a call waits for a server that does not answer", a
   const home = new Home(join(dir, "home"));
   await home.change(() => ({
     id: "connection-1",
-    server: "https://reviewdesk.invalid",
+    server: "https://reviewsmith.invalid",
     refresh: "r",
     access: "a",
     expiresAt: Date.now() + 3_600_000,
@@ -325,7 +325,7 @@ it("keeps stdout for the protocol, whatever is printed", async () => {
 it("says that it needs Node 24, before it loads anything", async () => {
   const plugin = session(MAIN, `Object.defineProperty(process.versions, "node", { value: "22.11.0" });`);
   expect(await plugin.exit).toBe(1);
-  expect(plugin.stderr()).toBe("The Reviewdesk plugin needs Node 24 or later on PATH; this is 22.11.0.\n");
+  expect(plugin.stderr()).toBe("The Reviewsmith plugin needs Node 24 or later on PATH; this is 22.11.0.\n");
   expect(plugin.messages()).toEqual([]);
 });
 
@@ -339,20 +339,20 @@ it("runs from a copy of its folder alone, under a package of another type", asyn
 
 it("is what the plugin's files start", () => {
   const read = (file: string) => readFileSync(join(PLUGIN, file), "utf8");
-  expect(JSON.parse(read(".claude-plugin/plugin.json")).name).toBe("reviewdesk");
-  // `/plugin marketplace add bartekbp/reviewdesk-claude-plugin`, then `/plugin install reviewdesk@reviewdesk`.
+  expect(JSON.parse(read(".claude-plugin/plugin.json")).name).toBe("reviewsmith");
+  // `/plugin marketplace add bartekbp/reviewdesk-claude-plugin`, then `/plugin install reviewsmith@reviewsmith`.
   const market = JSON.parse(read("../.claude-plugin/marketplace.json"));
-  expect(market).toMatchObject({ name: "reviewdesk", plugins: [{ name: "reviewdesk", source: "./plugin" }] });
+  expect(market).toMatchObject({ name: "reviewsmith", plugins: [{ name: "reviewsmith", source: "./plugin" }] });
   expect(resolve(PLUGIN, "..", market.plugins[0].source)).toBe(PLUGIN);
   // Claude Code puts the plugin's folder in this place.
   // biome-ignore lint/suspicious/noTemplateCurlyInString: the words as the file holds them
   const main = "${CLAUDE_PLUGIN_ROOT}/main.mjs";
   expect(JSON.parse(read(".mcp.json"))).toEqual({
-    mcpServers: { reviewdesk: { command: "node", args: [main] } },
+    mcpServers: { reviewsmith: { command: "node", args: [main] } },
   });
   for (const tool of ["connect", "status"]) {
     const command = read(`commands/${tool}.md`);
-    expect(command).toContain(`mcp__plugin_reviewdesk_reviewdesk__${tool}`);
+    expect(command).toContain(`mcp__plugin_reviewsmith_reviewsmith__${tool}`);
     expect(command).toContain("word for word");
   }
   // Only the person connects: Claude cannot run the command, and no rule of it allows the tool.

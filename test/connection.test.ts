@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Connection, ConnectionError, NotConnected } from "../plugin/src/connection.ts";
 import { Home, HomeError, type Saved } from "../plugin/src/home.ts";
 
-const SERVER = "https://reviewdesk.example";
+const SERVER = "https://reviewsmith.example";
 const START = Date.parse("2026-12-25T12:00:00Z");
 const HOUR = 60 * 60_000;
 const SAVED: Saved = {
@@ -138,7 +138,7 @@ describe("a refresh", () => {
     expect(calls[0]?.url).toBe(`${SERVER}/oauth/token`);
     expect(calls[0]?.init).toMatchObject({ method: "POST", redirect: "manual" });
     expect(fields(calls[0])).toEqual({
-      client_id: "reviewdesk-plugin",
+      client_id: "reviewsmith-plugin",
       resource: `${SERVER}/mcp`,
       grant_type: "refresh_token",
       refresh_token: "refresh-secret-1",
@@ -374,9 +374,9 @@ describe("connecting with a code", () => {
   }
 
   it.each([
-    ["https://Reviewdesk.example", "https://reviewdesk.example"],
-    [" https://reviewdesk.example:8443/acme/shop/12?tab=changes#x ", "https://reviewdesk.example:8443"],
-    ["https://someone:pass@reviewdesk.example/", "https://reviewdesk.example"],
+    ["https://Reviewsmith.example", "https://reviewsmith.example"],
+    [" https://reviewsmith.example:8443/acme/shop/12?tab=changes#x ", "https://reviewsmith.example:8443"],
+    ["https://someone:pass@reviewsmith.example/", "https://reviewsmith.example"],
     ["http://localhost:4871", "http://localhost:4871"],
     ["http://127.0.0.1:4871/", "http://127.0.0.1:4871"],
     ["http://[::1]:4871", "http://[::1]:4871"],
@@ -386,19 +386,19 @@ describe("connecting with a code", () => {
     expect({ link, code }).toEqual({ link: `${origin}/connect`, code: "BCDF-GHJK" });
     expect(calls[0]?.url).toBe(`${origin}/oauth/device`);
     expect(calls[0]?.init.redirect).toBe("manual");
-    expect(fields(calls[0])).toEqual({ client_id: "reviewdesk-plugin", resource: `${origin}/mcp` });
+    expect(fields(calls[0])).toEqual({ client_id: "reviewsmith-plugin", resource: `${origin}/mcp` });
   });
 
   it.each([
     "",
-    "reviewdesk.example",
-    "http://reviewdesk.example",
+    "reviewsmith.example",
+    "http://reviewsmith.example",
     "http://localhost.example",
     "http://127.0.0.1.example",
     "ftp://localhost",
     "file:///etc/passwd",
     "https://",
-    "http://someone:secret@reviewdesk.example",
+    "http://someone:secret@reviewsmith.example",
   ])("refuses the address %j and sends nothing", async (given) => {
     expect((await failure(connection().start(given))).message).toMatch(/^The address must/);
     expect(calls).toEqual([]);
@@ -411,10 +411,10 @@ describe("connecting with a code", () => {
       () => refusedWith("temporarily_unavailable", 503),
       /^Too many programs are waiting for a code there. Try again in 10 minutes.$/,
     ],
-    ["another address", () => refusedWith("invalid_target"), /address you open Reviewdesk at/],
+    ["another address", () => refusedWith("invalid_target"), /address you open Reviewsmith at/],
     ["no answer", lost, /cannot be reached/],
-    ["a page", () => new Response("<html>secret"), /not as Reviewdesk does/],
-    ["a link elsewhere", () => asked({ verification_uri: "https://elsewhere.example/connect" }), /not as Reviewdesk/],
+    ["a page", () => new Response("<html>secret"), /not as Reviewsmith does/],
+    ["a link elsewhere", () => asked({ verification_uri: "https://elsewhere.example/connect" }), /not as Reviewsmith/],
     ["a redirect", () => new Response(null, { status: 302, headers: { location: "/x" } }), /redirect/],
   ])("fails with a sentence at %s", async (_, answer, sentence) => {
     answers = [answer()];
@@ -440,7 +440,7 @@ describe("connecting with a code", () => {
     await pass(0.1);
     expect(polls()).toBe(1);
     expect(fields(calls[1])).toEqual({
-      client_id: "reviewdesk-plugin",
+      client_id: "reviewsmith-plugin",
       resource: `${SERVER}/mcp`,
       grant_type: GRANT,
       device_code: "device-secret",

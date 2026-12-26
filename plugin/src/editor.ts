@@ -1,5 +1,5 @@
 // The plugin as an editor of Claude Code (R-306, R-307): a WebSocket server on 127.0.0.1, found through a lock
-// file, that sends the lines selected in Reviewdesk. The protocol is unofficial; what is known of it is in
+// file, that sends the lines selected in Reviewsmith. The protocol is unofficial; what is known of it is in
 // `AGENTS.md` of the plugin's repository.
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { lstat, mkdir, realpath, rename, rm, writeFile } from "node:fs/promises";
@@ -11,7 +11,7 @@ import { asHomeError, codeOf, HomeError } from "./home.ts";
 import { type Kept, Ports, sameKept } from "./ports.ts";
 import { acceptWebSocket, refuse, type WebSocketConnection } from "./websocket.ts";
 
-/** Lines selected in Reviewdesk, as the server tells them (its `src/shared/selection.ts`): 1-based, both ends in. */
+/** Lines selected in Reviewsmith, as the server tells them (its `src/shared/selection.ts`): 1-based, both ends in. */
 export type SharedSelection = { label: string; from: number; to: number; text: string };
 
 export type EditorOptions = {
@@ -41,7 +41,7 @@ const GREET_MS = 50;
 const LINGER_MS = 500;
 
 const TOKEN_HEADER = "x-claude-code-ide-authorization";
-const CHALLENGE_HEADER = "x-reviewdesk-challenge";
+const CHALLENGE_HEADER = "x-reviewsmith-challenge";
 
 type Session = { socket: WebSocketConnection; ready: boolean; greeting?: NodeJS.Timeout };
 /** The port while it is this program's. `lock` is null while it is not known what a program before left. */
@@ -288,7 +288,7 @@ export class Editor {
       pid: process.pid,
       // Claude Code compares its own folder with these, which may be written either way.
       workspaceFolders: [...new Set([this.options.folder, this.folder])],
-      ideName: "Reviewdesk",
+      ideName: "Reviewsmith",
       transport: "ws",
       authToken: held.kept.token,
     });
@@ -432,7 +432,7 @@ function resultOf(method: string, params: Record<string, unknown>): object {
       return {
         protocolVersion: typeof params.protocolVersion === "string" ? params.protocolVersion : "2025-11-25",
         capabilities: { tools: {} },
-        serverInfo: { name: "Reviewdesk", version: "1" },
+        serverInfo: { name: "Reviewsmith", version: "1" },
       };
     case "tools/list":
       return { tools: [] };
@@ -440,7 +440,7 @@ function resultOf(method: string, params: Record<string, unknown>): object {
       // A failed call leaves the edit to the question in the terminal; the words an editor may answer with
       // (`FILE_SAVED`, `DIFF_REJECTED`) would decide it.
       if (params.name === "openDiff")
-        return { isError: true, content: [{ type: "text", text: "Reviewdesk does not show diffs" }] };
+        return { isError: true, content: [{ type: "text", text: "Reviewsmith does not show diffs" }] };
       return { content: [] };
     case "prompts/list":
       return { prompts: [] };
@@ -489,7 +489,7 @@ function same(a: string, b: string): boolean {
 
 /** What only a program that knows the token can answer; it does not give the token away. */
 function proofOf(token: string, challenge: string): string {
-  return createHmac("sha256", token).update(`reviewdesk editor owner ${challenge}`).digest("hex");
+  return createHmac("sha256", token).update(`reviewsmith editor owner ${challenge}`).digest("hex");
 }
 
 /** Asks whoever holds the port to prove that it is a program of the same folder. A stranger there learns no token. */

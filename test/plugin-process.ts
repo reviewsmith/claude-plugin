@@ -1,6 +1,6 @@
 /**
  * One session of the Claude Code plugin as a process of its own, for the tests of its lock. The folder is
- * `REVIEWDESK_CLAUDE_HOME`; what it did is one JSON line on stdout.
+ * `REVIEWSMITH_CLAUDE_HOME`; what it did is one JSON line on stdout.
  *
  *     node test/plugin-process.ts count <n>    adds 1 to `expiresAt`, n times, each in a change of its own
  *     node test/plugin-process.ts hold         takes the lock, says {"held":true} and never lets go
@@ -10,7 +10,7 @@ import { Connection } from "../plugin/src/connection.ts";
 import { Home, homeDir } from "../plugin/src/home.ts";
 
 const [what, arg = ""] = process.argv.slice(2);
-if (!process.env.REVIEWDESK_CLAUDE_HOME) throw new Error("REVIEWDESK_CLAUDE_HOME is not set");
+if (!process.env.REVIEWSMITH_CLAUDE_HOME) throw new Error("REVIEWSMITH_CLAUDE_HOME is not set");
 const home = new Home(homeDir(process.env));
 const say = (answer: unknown) => console.log(JSON.stringify(answer));
 
