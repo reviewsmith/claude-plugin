@@ -1,12 +1,11 @@
 # Reviewsmith plugin for Claude Code
 
-Reviewsmith is a pull-request review UI on top of GitHub. With this plugin the lines you select on its Changes page show in your Claude Code session (`⧉ 3 lines selected`) and go with your next message. It also gives Claude Code Reviewsmith's review tools: it can read a pull request there and write comments that wait as pending; only you send the review, approve or merge.
+[Reviewsmith](https://reviewsmith.dev) is a pull-request review UI on top of GitHub. This plugin brings it into Claude Code. The lines you select in a review on its Changes page show in your Claude Code session as an IDE's selection does (`⧉ 3 lines selected`) and go with your next message. It also gives Claude Code Reviewsmith's review tools: Claude can read a pull request there and write comments that wait as pending; only you send the review, approve or merge.
 
-It needs:
+## What you need
 
+- An account on [app.reviewsmith.dev](https://app.reviewsmith.dev). It is a limited-time preview: sign in with GitHub there to request access.
 - Claude Code on Linux or macOS (tried on Linux only), and Node 24 or later on `PATH`.
-- Access to this repository.
-- A Reviewsmith server whose admin turned connected tools on (`REVIEWSMITH_MCP=on`), and that your computer reaches without another sign-in in front of it.
 
 ## Install
 
@@ -17,34 +16,47 @@ In Claude Code:
 
 If `/reviewsmith:connect` is not there yet, type `/reload-plugins`.
 
-The repository was `bartekbp/reviewdesk-claude-plugin` until 2026-12-26. GitHub passes the old address on, so a marketplace added from it still updates.
-
 To try a checkout of this repository instead, start Claude Code with `claude --plugin-dir <checkout>/plugin`.
-
-## Coming from Reviewdesk
-
-Reviewsmith was called Reviewdesk, and the plugin `reviewdesk`. Nothing of the old plugin is read by the new one, and a Reviewsmith server takes the new plugin only. Once per computer:
-
-1. `/plugin uninstall reviewdesk@reviewdesk`, then `/plugin marketplace remove reviewdesk`.
-2. The two lines under Install, then `/reload-plugins`.
-3. `/reviewsmith:connect <server address>`, and allow it with the code. On the account page, `Disconnect` the old `Reviewdesk plugin for Claude Code` row if it is still listed.
-4. In your Claude Code settings, rename permission rules that name `mcp__plugin_reviewdesk_reviewdesk__*` to `mcp__plugin_reviewsmith_reviewsmith__*`.
-
-The old folder `~/.config/reviewdesk/claude-code/` is no longer used: remove it. A variable `REVIEWDESK_CLAUDE_HOME` is now `REVIEWSMITH_CLAUDE_HOME`.
 
 ## Connect
 
 Once per computer, in Claude Code:
 
-1. `/reviewsmith:connect <server address>`. It shows a link and a code: open the link in any browser, type the code and press `Allow`.
+1. `/reviewsmith:connect https://app.reviewsmith.dev`. It shows a link and a code: open the link in any browser, type the code and press `Allow`.
 2. In `/config`: `Auto-connect to IDE (external terminal)` on, and `Diff tool` on `terminal`. If `Diff tool` is not listed, set it after step 3, once `/reviewsmith:status` says that the session is attached. Without it, Claude Code would ask you to approve edits without showing them; the plugin then stops until you run `/reviewsmith:connect` again.
-3. On Reviewsmith's account page, under `Connected tools`, turn on `Share the lines I select with Claude Code`.
+3. On Reviewsmith's `Account` page, under `Connected tools`, turn on `Share the lines I select with Claude Code`.
 
 Then start Claude Code in a checkout of the pull request's repository and select code. The lines go with one message; select again for another. `/reviewsmith:status` says what is on.
 
-## Settings
+## What it sends and stores
 
-The plugin keeps the server's address, one sign-in token and its ports in `$XDG_CONFIG_HOME/reviewsmith/claude-code/` (`~/.config/reviewsmith/claude-code/` without that variable), open to you alone. `REVIEWSMITH_CLAUDE_HOME`, an absolute folder, names another place. To end the connection, press `Disconnect` on Reviewsmith's account page.
+To the server you connected, and nowhere else, the plugin sends the `owner/name` of the folder's github.com remotes, to receive the lines you select for them, and what Claude passes to the review tools. The lines it receives are shown to Claude Code, which sends them on with your next message.
+
+On your computer it keeps:
+
+- In `$XDG_CONFIG_HOME/reviewsmith/claude-code/` (`~/.config/reviewsmith/claude-code/` without that variable): the server's address, the sign-in tokens, whether sharing is on or paused, and a local port and its token for each folder you used it in. The folder and its files are open to you alone. `REVIEWSMITH_CLAUDE_HOME`, an absolute folder, names another place.
+- In Claude Code's folder (`~/.claude/ide/<port>.lock`, or under `CLAUDE_CONFIG_DIR`): the file Claude Code finds the plugin by, there only while you are connected and share.
+
+## Disconnect and uninstall
+
+To end the connection, press `Disconnect` on Reviewsmith's `Account` page, under `Connected tools`. To stop only the selected lines, turn off the switch there.
+
+To remove the plugin:
+
+1. `Disconnect` as above.
+2. In Claude Code: `/plugin uninstall reviewsmith@reviewsmith`, then `/plugin marketplace remove reviewsmith`.
+3. Delete the folder `~/.config/reviewsmith/claude-code/` (or the one you named): uninstalling does not remove it.
+
+## Update
+
+In a shell:
+
+```
+claude plugin marketplace update reviewsmith
+claude plugin update reviewsmith@reviewsmith
+```
+
+Then start a new session, or type `/reload-plugins`.
 
 ## Limits
 
@@ -66,10 +78,18 @@ pnpm lint
 pnpm test
 ```
 
-Some tests hold the plugin against a real Reviewsmith server. They need a checkout of Reviewsmith with its dependencies installed, and are skipped without one:
+Some tests hold the plugin against a real Reviewsmith server. The server's repository is private, so without a checkout of it 7 of the tests (of 337) are skipped and the rest run. With one, its dependencies installed:
 
 ```
 REVIEWSMITH_CHECKOUT=<absolute path of the checkout> pnpm test
 ```
 
-Numbers such as R-305 in the code are Reviewsmith's requirement numbers, kept in its own repository.
+Numbers such as R-305 in the code are Reviewsmith's requirement numbers, kept in the server's repository.
+
+## Coming from Reviewdesk
+
+Reviewsmith was called Reviewdesk, and nothing of the old `reviewdesk` plugin is read by this one. Run `/plugin uninstall reviewdesk@reviewdesk` and `/plugin marketplace remove reviewdesk`, then Install and Connect above. Disconnect the old row on the `Account` page, rename permission rules from `mcp__plugin_reviewdesk_reviewdesk__*` to `mcp__plugin_reviewsmith_reviewsmith__*`, delete `~/.config/reviewdesk/claude-code/`, and use `REVIEWSMITH_CLAUDE_HOME` for `REVIEWDESK_CLAUDE_HOME`.
+
+## License
+
+[MIT](LICENSE)
