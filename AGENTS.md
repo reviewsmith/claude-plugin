@@ -1,6 +1,6 @@
 # The Reviewsmith plugin for Claude Code
 
-The plugin passes Reviewsmith's review tools on to Claude Code and stands as its editor, so the lines a person selects on Reviewsmith's Changes page go with their next message. `README.md` says how to install and use it. The server's side, the requirements (`R-…` numbers) and the design are in Reviewsmith's repository. Keep this file current with the code, in the same commit. The product was called Reviewdesk until 2026-12-26: this repository's address (`bartekbp/reviewdesk-claude-plugin`) keeps that name until it is moved, and `README.md` has what a person coming from the old plugin does once; nothing else reads or accepts an old name.
+The plugin passes Reviewsmith's review tools on to Claude Code and stands as its editor, so the lines a person selects on Reviewsmith's Changes page go with their next message. `README.md` says how to install and use it. The server's side, the requirements (`R-…` numbers) and the design are in Reviewsmith's repository. Keep this file current with the code, in the same commit. The product was called Reviewdesk until 2026-12-26: this repository is `reviewsmith/claude-plugin` (moved from `bartekbp/reviewdesk-claude-plugin` that day; the server's is `reviewsmith/reviewsmith`), and `README.md` has what a person coming from the old plugin does once; nothing else reads or accepts an old name.
 
 ## Layout
 
