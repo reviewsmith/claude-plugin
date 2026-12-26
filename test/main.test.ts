@@ -340,7 +340,7 @@ it("runs from a copy of its folder alone, under a package of another type", asyn
 it("is what the plugin's files start", () => {
   const read = (file: string) => readFileSync(join(PLUGIN, file), "utf8");
   expect(JSON.parse(read(".claude-plugin/plugin.json")).name).toBe("reviewsmith");
-  // `/plugin marketplace add bartekbp/reviewdesk-claude-plugin`, then `/plugin install reviewsmith@reviewsmith`.
+  // `/plugin marketplace add reviewsmith/claude-plugin`, then `/plugin install reviewsmith@reviewsmith`.
   const market = JSON.parse(read("../.claude-plugin/marketplace.json"));
   expect(market).toMatchObject({ name: "reviewsmith", plugins: [{ name: "reviewsmith", source: "./plugin" }] });
   expect(resolve(PLUGIN, "..", market.plugins[0].source)).toBe(PLUGIN);

@@ -12,12 +12,12 @@ It needs:
 
 In Claude Code:
 
-1. `/plugin marketplace add bartekbp/reviewdesk-claude-plugin`
+1. `/plugin marketplace add reviewsmith/claude-plugin`
 2. `/plugin install reviewsmith@reviewsmith`
 
 If `/reviewsmith:connect` is not there yet, type `/reload-plugins`.
 
-The repository still carries the old name, Reviewdesk, in its address; it will move, and the first line changes then.
+The repository was `bartekbp/reviewdesk-claude-plugin` until 2026-12-26. GitHub passes the old address on, so a marketplace added from it still updates.
 
 To try a checkout of this repository instead, start Claude Code with `claude --plugin-dir <checkout>/plugin`.
 
