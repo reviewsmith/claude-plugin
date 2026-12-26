@@ -7,6 +7,7 @@ The plugin passes Reviewsmith's review tools on to Claude Code and stands as its
 - `.claude-plugin/marketplace.json`: the marketplace `reviewsmith`, whose one plugin is `./plugin`.
 - `plugin/`: what gets installed, and nothing else. It runs from a copy of the folder with Node 24 alone: no dependency, no build, nothing imported from outside the folder, erasable TypeScript only, `.ts` in imports.
 - `test/`: the tests and their helpers, outside `plugin/` so that nobody installs them.
+- The version is in `plugin/.claude-plugin/plugin.json` and `package.json`, the same in both. An installed copy updates only when it changes, so a change under `plugin/` raises its patch number.
 
 ## Rules
 
@@ -14,7 +15,7 @@ The plugin passes Reviewsmith's review tools on to Claude Code and stands as its
 - Only an editor: no hook as a second way for the lines. Nothing for a sign-in in front of the server.
 - No log line or error message holds a token, a code, selected text, a path or a login.
 - A review looks first for: a second token, or a file open to others, in the plugin's folder; an editor open while sharing is off or after `openDiff`, on another address than 127.0.0.1, or to a wrong token; lines shown to a session of another repository; a model that can run `connect` without the person.
-- Nothing private in this repository: no names of companies, hosts or people, no home paths.
+- Nothing private in this repository, which is meant to be public: no names of companies, hosts or people (but the public addresses of Reviewsmith and the copyright line of `LICENSE`), no home paths.
 - Use they/them for people.
 
 ## How it works
