@@ -302,7 +302,10 @@ export function runLoop(options: LoopOptions): Loop {
 
   /** One wait at the server; how long to pause after it. */
   async function once(mine: Wait): Promise<number> {
-    const body = { repos, seen, paused: mine.paused };
+    // After a failed wait the server is asked for what it has now, which it answers at once (no version of its
+    // is empty): a wait that tells the version shown is held for 25 s, and `problem` would say for as long that
+    // nothing arrives. What is shown stays, and is shown anew only when the answer has another version.
+    const body = { repos, seen: mine.problem === null ? seen : "", paused: mine.paused };
     const res = await connection.post(PATH, body, mine.stop.signal, WAIT_MS);
     if (!res.ok) {
       await res.body?.cancel();

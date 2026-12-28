@@ -451,6 +451,25 @@ describe("the wait at the server", () => {
     expect(loop.problem).toBe("The server does not take it");
   });
 
+  it("asks after a failed wait so that the server answers at once, and keeps what is shown", async () => {
+    await begin();
+    server.now().answer(answer("v1", LINES));
+    await settle();
+    expect(server.now().body.seen).toBe("v1");
+    // One failed wait: the lines stay on show.
+    server.now().answer(new Response("", { status: 503 }));
+    await pass(1000);
+    expect(loop.problem).toBe(`${SAVED.server} answered 503`);
+    // The server holds a wait that tells the version it has for 25 s, and no version of its own is empty.
+    expect(server.now().body.seen).toBe("");
+    server.now().answer(answer("v1", LINES));
+    await settle();
+    expect(loop.problem).toBeNull();
+    // The same lines are not shown a second time, and the next wait is held as ever.
+    expect(editor.shown).toEqual([LINES]);
+    expect(server.now().body.seen).toBe("v1");
+  });
+
   it("tells whose waits are answered, and of none that fails", async () => {
     const answered = vi.fn();
     await begin({ answered });
@@ -559,7 +578,9 @@ describe("the wait at the server", () => {
     // Counted anew.
     server.now().fail(new ConnectionError("no"));
     await pass(1000);
-    expect(server.now().body.seen).toBe("v1");
+    // One failure clears nothing, and the wait after it asks for what the server has now.
+    expect(editor.shown).toEqual([LINES, null, LINES]);
+    expect(server.now().body.seen).toBe("");
     expect(written).toEqual([]);
   });
 
