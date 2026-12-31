@@ -78,7 +78,7 @@ pnpm lint
 pnpm test
 ```
 
-Some tests hold the plugin against a real Reviewsmith server. The server's repository is private, so without a checkout of it 7 of the tests (of 337) are skipped and the rest run. With one, its dependencies installed:
+Some tests hold the plugin against a real Reviewsmith server. The server's repository is private, so without a checkout of it 7 of the tests (of 338) are skipped and the rest run. With one, its dependencies installed:
 
 ```
 REVIEWSMITH_CHECKOUT=<absolute path of the checkout> pnpm test
