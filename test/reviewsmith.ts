@@ -25,6 +25,8 @@ export type PluginServer = {
   /** The server's origin, on loopback. */
   base: string;
   auth: {
+    /** Read at each call: whose tools may propose to resolve (R-1027). */
+    config: { resolveProposals: "all" | ReadonlySet<string> };
     connectedTools: {
       connections: { list(userId: number): { publicId: string; client: string }[] };
       ends: { endById(publicId: string): boolean };

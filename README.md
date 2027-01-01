@@ -1,6 +1,6 @@
 # Reviewsmith plugin for Claude Code
 
-[Reviewsmith](https://reviewsmith.dev) is a pull-request review UI on top of GitHub. This plugin brings it into Claude Code. The lines you select in a review on its Changes page show in your Claude Code session as an IDE's selection does (`⧉ 3 lines selected`) and go with your next message. It also gives Claude Code Reviewsmith's review tools: Claude can read a pull request there and write comments that wait as pending; only you send the review, approve or merge.
+[Reviewsmith](https://reviewsmith.dev) is a pull-request review UI on top of GitHub. This plugin brings it into Claude Code. The lines you select in a review on its Changes page show in your Claude Code session as an IDE's selection does (`⧉ 3 lines selected`) and go with your next message. It also gives Claude Code Reviewsmith's review tools: Claude can read a pull request there, write comments that wait as pending and propose to resolve conversations; only you send, resolve on GitHub, approve or merge.
 
 ## What you need
 
