@@ -22,7 +22,7 @@ The plugin passes Reviewsmith's review tools on to Claude Code and stands as its
 
 `plugin/main.mjs` is a stdio MCP server, one per Claude Code session.
 
-**Tools** (`tools.ts`, `stdio.ts`): `connect` and `status` are the plugin's own; the rest is passed to the server's `/mcp`. A session that began while the server was down lists the rest once a wait is answered (`answered`). `connect` carries `_meta["anthropic/requiresUserInteraction"]: true` and its command `disable-model-invocation: true`, so the person is asked each time and sees the address: text in a review must not connect them to another server. `INSTRUCTIONS` in `stdio.ts` is a copy of the server's words, held against them by `main.test.ts` with a checkout.
+**Tools** (`tools.ts`, `stdio.ts`): `connect` and `status` are the plugin's own; the rest is passed to the server's `/mcp`. A session that began while the server was down lists the rest once a wait is answered (`answered`). `connect` carries `_meta["anthropic/requiresUserInteraction"]: true` and its command `disable-model-invocation: true`, so the person is asked each time and sees the address: text in a review must not connect them to another server. `INSTRUCTIONS` in `stdio.ts` is a copy of the server's words, held against them by `main.test.ts` with a checkout, as is the list of tools, which is no copy.
 
 **The kept folder** (`home.ts`, `ports.ts`): `$XDG_CONFIG_HOME/reviewsmith/claude-code/` (`~/.config` without that variable), or the absolute `REVIEWSMITH_CLAUDE_HOME`; 0700, files 0600, anything looser or a symbolic link refused. It holds the address, one refresh token, whether it is paused, and each folder's port and editor token. All sessions of a computer share the connection (`connection.ts`): a refresh happens inside `Home.change`, under the lock, after reading the file again, since a refresh token used twice ends the connection.
 
@@ -51,7 +51,7 @@ It is unofficial. Seen with Claude Code 2.1.358 on Linux, not with a real VS Cod
 
 `pnpm typecheck`, `pnpm lint` (`pnpm format` fixes formatting) and `pnpm test`; `pnpm test <path>` runs one file.
 
-- `REVIEWSMITH_CHECKOUT`, the absolute path of a Reviewsmith checkout with its dependencies installed, runs the tests against its real server too: `connection-server.test.ts`, the first test of `whole-way.test.ts` (from the page's request to Claude Code's side) and `with a server` in `main.test.ts`. Without it they are skipped and the run says so; a wrong path fails the run. `test/reviewsmith.ts` loads the checkout's `test/plugin-server.ts` and has the types of what is used of it.
+- `REVIEWSMITH_CHECKOUT`, the absolute path of a Reviewsmith checkout with its dependencies installed, runs the tests against its real server too: `connection-server.test.ts`, the first test of `whole-way.test.ts` (from the page's request to Claude Code's side) and `with a server` in `main.test.ts`. Without it they are skipped and the run says so; a wrong path fails the run. A checkout whose `node_modules` are older than its code can answer 500 at `/mcp`: run `pnpm install` there first. `test/reviewsmith.ts` loads the checkout's `test/plugin-server.ts` and has the types of what is used of it.
 - Run them with a checkout before a change that touches what is sent to or read from the server. A change of the server's side is tested the same way, with that branch's checkout.
 - Wait for the event, never for a time. The 30 s limits catch a test that hangs.
 

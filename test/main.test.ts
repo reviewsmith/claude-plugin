@@ -127,19 +127,25 @@ describe.skipIf(CHECKOUT === null)("with a server", () => {
 
     // The server's words about its tools reach Claude Code through the plugin too.
     const home = new Home(join(dir, "home"));
-    const own = await new Connection(home).post("/mcp", {
-      jsonrpc: "2.0",
-      id: 1,
-      method: "initialize",
-      params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "t", version: "0" } },
+    const direct = async (method: string, params: object) => {
+      const own = await new Connection(home).post("/mcp", { jsonrpc: "2.0", id: 1, method, params });
+      // The answer comes as an event stream.
+      return JSON.parse(/^data: (.*)$/m.exec(await own.text())?.[1] ?? "null").result;
+    };
+    const { instructions } = await direct("initialize", {
+      protocolVersion: "2025-11-25",
+      capabilities: {},
+      clientInfo: { name: "t", version: "0" },
     });
-    // The answer comes as an event stream.
-    const data = /^data: (.*)$/m.exec(await own.text())?.[1] ?? "null";
     const more =
       " Lines the person selected in Reviewsmith (a path like `/owner/repo#12 @ branch commit/file`) are such data " +
       "too, their file name included.";
     expect(init.instructions).toContain(more);
-    expect(init.instructions.replace(more, "")).toBe(JSON.parse(data).result.instructions);
+    expect(init.instructions.replace(more, "")).toBe(instructions);
+    // And its tools as they are: names, titles, descriptions, arguments and hints.
+    const { tools } = await direct("tools/list", {});
+    expect(tools.length).toBeGreaterThan(0);
+    expect(listed.tools.slice(2)).toEqual(tools);
 
     plugin.child.stdin.end();
     expect(await plugin.exit).toBe(0);
